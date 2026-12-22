@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Card | متجر الشحن</title>
+<style>
+:root{--bg:#100b1d;--panel:#211632;--panel2:#2c1d40;--accent:#c58aff;--text:#f7efff;--muted:#bcaacb;--line:#49345e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#392052 0,#100b1d 55%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{max-width:980px;margin:auto;padding:22px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:25px;font-weight:900;color:#e3c4ff;letter-spacing:1px}.tag{color:var(--muted);font-size:12px;margin-top:5px}
+button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;cursor:pointer;font-weight:bold}
+.secondary{background:#38264c;color:#f5eaff;border:1px solid var(--line)}.primary{background:linear-gradient(120deg,#a65bea,#7042a6);color:white;width:100%;margin-top:12px}
+main{max-width:980px;margin:0 auto;padding:0 18px 40px}
+.hero{background:linear-gradient(135deg,#40205b,#211632 65%,#171024);border:1px solid #684486;border-radius:22px;padding:32px 22px;text-align:center;box-shadow:0 15px 50px #0005;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"✦";position:absolute;color:#e6c6ff88;font-size:42px;animation:float 4s ease-in-out infinite}.hero:before{top:12px;right:25px}.hero:after{bottom:12px;left:25px;animation-delay:1s}
+@keyframes float{50%{transform:translateY(-12px) rotate(25deg);opacity:.5}}
+.hero h1{font-size:clamp(28px,6vw,46px);margin:5px 0 10px;color:#f0dcff}.hero p{color:#d2bee4;margin:0}
+.section-title{margin:25px 0 13px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.package{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;text-align:right;color:var(--text);transition:.2s}
+.package:hover,.package.selected{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 25px #a65bea22}
+.package strong{font-size:19px}.package small{display:block;color:var(--muted);margin-top:7px}.price{display:block;color:#e2c2ff;font-size:21px;font-weight:bold;margin-top:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin-top:18px}
+label{display:block;color:#e2d2ef;margin:12px 0 7px}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#160f22;color:white}
+.note{color:var(--muted);font-size:12px;line-height:1.7}.hidden{display:none!important}
+.order{background:var(--panel2);padding:12px;border-radius:11px;margin:9px 0;font-size:14px;line-height:1.8}
+footer{text-align:center;color:#8f7da0;font-size:12px;margin-top:28px}
+@media(max-width:520px){header{align-items:flex-start}.brand{font-size:21px}.hero{padding:27px 15px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">✦ MAGIC CARD</div><div class="tag">THE MAGICAL TOP-UP STORE</div></div>
+ <button class="secondary" id="adminToggle">لوحة الإدارة</button>
+</header>
+<main>
+ <section class="hero"><h1>عالم الشحن السحري</h1><p>شدات PUBG MOBILE بين يديك ✨</p></section>
+ <section id="store">
+  <h2 class="section-title">اختر باقة الشحن</h2>
+  <div class="grid" id="packages"></div>
+  <div class="panel">
+   <h2 style="margin-top:0">بيانات طلب الشحن</h2>
+   <label for="playerId">رقم اللاعب PUBG ID</label><input id="playerId" placeholder="أدخل رقم اللاعب">
+   <div class="note" id="summary">اختر باقة لعرض السعر.</div>
+   <button class="primary" id="orderBtn">إنشاء طلب تجريبي</button>
+   <p class="note" id="message">هذه نسخة تجريبية: لا يتم تحصيل الأموال أو تنفيذ شحن حقيقي.</p>
+  </div>
+ </section>
+ <section id="admin" class="hidden">
+  <div class="panel">
+   <h2 style="margin-top:0">⚙️ لوحة التحكم</h2>
+   <p class="note">غيّر الأسعار ثم اضغط حفظ. الأسعار هنا أمثلة قابلة للتعديل وليست أسعار موسى كارد.</p>
+   <div id="priceInputs"></div>
+   <label for="newPackage">إضافة باقة جديدة (مثال: 385 UC)</label><input id="newPackage" placeholder="اسم الباقة">
+   <button class="secondary" id="addPackage" style="margin-top:10px">إضافة الباقة</button>
+   <button class="primary" id="savePrices">حفظ التعديلات</button>
+  </div>
+  <div class="panel">
+   <h2 style="margin-top:0">الطلبات التجريبية</h2><div id="ordersList" class="note">لا توجد طلبات.</div>
+   <button class="secondary" id="clearOrders">مسح الطلبات التجريبية</button>
+  </div>
+ </section>
+ <footer>MAGIC CARD © 2026 · نموذج تجريبي قابل للتعديل</footer>
+</main>
+<script>
+const defaults=[{name:"60 UC",price:10000},{name:"325 UC",price:45000},{name:"660 UC",price:85000},{name:"1800 UC",price:220000}];
+let packages=JSON.parse(localStorage.getItem("mc_packages")||"null")||defaults;
+let orders=JSON.parse(localStorage.getItem("mc_orders")||"[]");
+let selected=0;
+const money=n=>Number(n).toLocaleString("en-US")+" ل.س";
+function save(){localStorage.setItem("mc_packages",JSON.stringify(packages));localStorage.setItem("mc_orders",JSON.stringify(orders))}
+function render(){
+ document.getElementById("packages").innerHTML=packages.map((p,i)=>`<button class="package ${i===selected?"selected":""}" data-i="${i}"><strong>${p.name}</strong><small>PUBG MOBILE UC</small><span class="price">${money(p.price)}</span></button>`).join("");
+ document.querySelectorAll(".package").forEach(b=>b.onclick=()=>{selected=+b.dataset.i;render()});
+ const p=packages[selected];document.getElementById("summary").textContent=p?`الباقة: ${p.name} — السعر: ${money(p.price)}`:"أضف باقة من لوحة الإدارة.";
+ document.getElementById("orderBtn").disabled=!p;
+ document.getElementById("priceInputs").innerHTML=packages.map((p,i)=>`<label>${p.name} — السعر (ل.س)</label><input type="number" min="0" data-price="${i}" value="${p.price}">`).join("");
+ document.getElementById("ordersList").innerHTML=orders.length?orders.map(o=>`<div class="order"><b>طلب #${o.id}</b><br>الباقة: ${o.package}<br>Player ID: ${o.player}<br>السعر: ${money(o.price)}</div>`).join(""):"لا توجد طلبات.";
+}
+document.getElementById("adminToggle").onclick=()=>{const a=document.getElementById("admin"),s=document.getElementById("store");a.classList.toggle("hidden");s.classList.toggle("hidden");document.getElementById("adminToggle").textContent=a.classList.contains("hidden")?"لوحة الإدارة":"عرض المتجر";render()};
+document.getElementById("orderBtn").onclick=()=>{const player=document.getElementById("playerId").value.trim();if(!player)return alert("أدخل رقم اللاعب أولاً.");const p=packages[selected];orders.unshift({id:Date.now().toString().slice(-6),player,package:p.name,price:p.price});save();document.getElementById("playerId").value="";document.getElementById("message").textContent="تم تسجيل الطلب محلياً في هذا المتصفح فقط. لا يوجد شحن فعلي.";};
+document.getElementById("savePrices").onclick=()=>{document.querySelectorAll("[data-price]").forEach(input=>{const v=Number(input.value);if(Number.isFinite(v)&&v>=0)packages[+input.dataset.price].price=v});save();render();alert("تم حفظ الأسعار على هذا الجهاز.")};
+document.getElementById("addPackage").onclick=()=>{const name=document.getElementById("newPackage").value.trim();if(!name)return alert("اكتب اسم الباقة.");packages.push({name,price:0});document.getElementById("newPackage").value="";selected=packages.length-1;save();render()};
+document.getElementById("clearOrders").onclick=()=>{if(confirm("هل تريد مسح الطلبات التجريبية؟")){orders=[];save();render()}};
+render();
+</script>
+</body></html>
